@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>To-Do List</title>
+
+<style>
+body {
+  font-family: 'Segoe UI', sans-serif;
+  text-align: center;
+  background: linear-gradient(to right, #667eea, #764ba2);
+  color: #333;
+}
+
+.container {
+  background: white;
+  width: 380px;
+  margin: 70px auto;
+  padding: 25px;
+  border-radius: 15px;
+  box-shadow: 0 8px 20px rgba(0,0,0,0.2);
+}
+
+h2 {
+  margin-bottom: 10px;
+}
+
+input {
+  padding: 10px;
+  width: 65%;
+  border: 2px solid #667eea;
+  border-radius: 8px;
+  outline: none;
+}
+
+button {
+  padding: 10px 12px;
+  margin: 5px;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+  background: #667eea;
+  color: white;
+  transition: 0.3s;
+}
+
+button:hover {
+  background: #5a67d8;
+}
+
+ul {
+  list-style: none;
+  padding: 0;
+}
+
+li {
+  background: #f1f1f1;
+  margin: 10px 0;
+  padding: 10px;
+  border-radius: 8px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.completed {
+  text-decoration: line-through;
+  color: gray;
+}
+
+.delete {
+  background: red;
+}
+
+.edit {
+  background: orange;
+}
+
+.clear {
+  background: black;
+}
+
+.small {
+  font-size: 12px;
+  color: gray;
+}
+</style>
+
+</head>
+
+<body>
+
+<div class="container">
+  <h2>To-Do List</h2>
+
+  <input id="task" placeholder="Enter task">
+  <button onclick="add()">Add</button>
+
+  <br>
+  <button class="clear" onclick="clearAll()">Clear All</button>
+
+  <p id="count" class="small">Total Tasks: 0</p>
+
+  <ul id="list"></ul>
+</div>
+
+<script>
+
+let list = document.getElementById("list");
+
+window.onload = function() {
+  list.innerHTML = localStorage.getItem("tasks") || "";
+  updateCount();
+};
+
+
+function add() {
+  let input = document.getElementById("task");
+  let value = input.value;
+
+  if (value === "") {
+    alert("Enter a task!");
+    return;
+  }
+
+  let li = document.createElement("li");
+
+  li.innerHTML = `
+    <span onclick="toggle(this)">${value}</span>
+    <div>
+      <button class="edit" onclick="editTask(this)">Edit</button>
+      <button class="delete" onclick="removeTask(this)">X</button>
+    </div>
+  `;
+
+  list.appendChild(li);
+
+  input.value = "";
+  saveTasks();
+  updateCount();
+}
+
+// Toggle complete
+function toggle(el) {
+  el.classList.toggle("completed");
+  saveTasks();
+}
+
+
+function removeTask(btn) {
+  btn.parentElement.parentElement.remove();
+  saveTasks();
+  updateCount();
+}
+
+
+function editTask(btn) {
+  let span = btn.parentElement.parentElement.querySelector("span");
+  let newText = prompt("Edit task:", span.innerText);
+  if (newText) span.innerText = newText;
+  saveTasks();
+}
+
+function clearAll() {
+  list.innerHTML = "";
+  saveTasks();
+  updateCount();
+}
+
+
+function saveTasks() {
+  localStorage.setItem("tasks", list.innerHTML);
+}
+
+
+function updateCount() {
+  let total = document.querySelectorAll("li").length;
+  document.getElementById("count").innerText = "Total Tasks: " + total;
+}
+
+document.getElementById("task").addEventListener("keypress", function(e) {
+  if (e.key === "Enter") add();
+});
+
+</script>
+
+</body>
+</html>
